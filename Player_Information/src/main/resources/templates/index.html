@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Player Evaluation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --title-orange: #d9a047;
+            --main-accent: #c86d52;
+            --icon-blue: #7ba7e1;
+            --border-gray: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        h2 {
+            color: var(--title-orange);
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 40px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--main-accent);
+        }
+
+        .error-text {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .btn-container {
+            grid-column: 2;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .btn-add {
+            background-color: var(--main-accent);
+            color: white;
+            border: none;
+            padding: 12px 60px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 40px;
+        }
+
+        thead th {
+            background-color: var(--main-accent);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        tbody td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #444;
+            font-size: 15px;
+        }
+
+        .actions {
+            text-align: right;
+        }
+
+        .actions a {
+            color: var(--icon-blue);
+            text-decoration: none;
+            font-size: 18px;
+            margin-left: 15px;
+        }
+
+        .actions a:hover {
+            color: #5a85cc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Player Information</h2>
+
+    <form th:action="@{/save}" th:object="${playerDTO}" method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form-grid">
+            <div class="input-group">
+                <label>Username (Short Name)</label>
+                <input type="text" th:field="*{name}" placeholder="Enter name..." required>
+                <div class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" th:field="*{fullName}" placeholder="Enter full name..." required>
+                <div class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Player Age</label>
+                <input type="number" th:field="*{age}" placeholder="Age" required>
+                <div class="error-text" th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Index Name</label>
+                <select th:field="*{indexId}" required>
+                    <option value="">-- Select Index --</option>
+                    <option th:each="idx : ${indexers}"
+                            th:value="${idx.indexId}"
+                            th:text="${idx.name}"></option>
+                </select>
+                <div class="error-text" th:if="${#fields.hasErrors('indexId')}" th:errors="*{indexId}"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Value</label>
+                <input type="number" step="0.1" th:field="*{value}" placeholder="Enter value..." required>
+                <div class="error-text" th:if="${#fields.hasErrors('value')}" th:errors="*{value}"></div>
+            </div>
+
+            <div class="btn-container">
+                <button type="submit" class="btn-add" th:text="${playerDTO.id == null ? 'Add' : 'Update'}">Add</button>
+            </div>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Full Name</th>
+            <th>Age</th>
+            <th>Index</th>
+            <th>Value</th>
+            <th class="actions">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="eval : ${evaluations}">
+            <td th:text="${eval.id}"></td>
+            <td th:text="${eval.player.name}"></td>
+            <td th:text="${eval.player.fullName}"></td>
+            <td th:text="${eval.player.age}"></td>
+            <td th:text="${eval.indexer.name}"></td>
+            <td th:text="${eval.value}"></td>
+            <td class="actions">
+                <a th:href="@{'/edit/' + ${eval.id}}">
+                    <i class="fa-regular fa-pen-to-square"></i>
+                </a>
+                <a th:href="@{'/delete/' + ${eval.id}}"
+                   onclick="return confirm('Are you sure you want to delete this?')">
+                    <i class="fa-regular fa-trash-can"></i>
+                </a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(evaluations)}">
+            <td colspan="7" style="text-align: center; color: #999; padding: 30px;">
+                No data found. Please add a new player.
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
